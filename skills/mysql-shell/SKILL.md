@@ -7,7 +7,7 @@ description: Execute MySQL queries through the official MySQL Shell (mysqlsh) fr
 
 ## Connection and Execution
 
-Use `mysqlsh` from PowerShell to execute SQL against the instance configured below. Use SQL mode (`--sql`) and a UTF-8 SQL file (`--file`) named with the execution ID when logging is required; otherwise use a temporary SQL filename. Capture stdout, stderr, and `$LASTEXITCODE` after execution, then record the outcome in the daily log.
+Use `mysqlsh` from PowerShell to execute SQL against the instance configured below. Use SQL mode (`--sql`) and a UTF-8 SQL file (`--file`) named with the execution ID when logging is required; otherwise use a temporary SQL filename. Capture stdout, stderr, and `$LASTEXITCODE` to determine the execution outcome internally.
 
 ## Database Instance and Schema Resolution
 
@@ -35,8 +35,6 @@ Process query results as JSON in memory only. Do not save query results to files
 
 Use `mysqlsh --result-format=json/array` for query results. Keep the outer JSON array for all returned rows, including a single row; use `[]` for no rows. Preserve the complete array in memory, not separate row objects without enclosing brackets.
 
-Do not write command exit codes or `stderr` wrapper fields to the log, including `Exit code: 0` and `{"stderr":null}`. Use them internally to determine the execution outcome; if execution fails, record the meaningful error message instead.
-
 ## Required Daily Logs
 
 Queries that only inspect non-business system schemas (`information_schema`, `performance_schema`, `mysql`, or `sys`) require no log and no Execute ID; do not generate or include IDs for them in the final summary. This exemption does not change approval rules. Queries or batches that also access business tables, and mutations, remain subject to logging.
@@ -45,13 +43,13 @@ For executions requiring logging, apply the rules below.
 
 Generate a random UUID for each execution attempt using `[guid]::NewGuid().ToString()`. Use the same ID for the SQL file and log records. Persist the start record before execution. Include each Execute ID in the final response. Do not include raw JSON or the log path in the final response.
 
-One invocation executing an explicitly displayed batch uses one execution ID; number its statements within that entry. Keep transactions in a single invocation. A separately authorized retry receives a new UUID and records the previous ID as `Retry of`; never overwrite the previous attempt or reuse its approval.
+One invocation executing an explicitly displayed batch uses one execution ID. Keep transactions in a single invocation. A separately authorized retry receives a new UUID; never overwrite the previous attempt or reuse its approval.
 
 Default directory: `D:\my-notes\999.Mysqlsh Log`.
 
 Filename: `yyyy-MM-dd.md`, using the UTC+8 date when execution starts. Use the same file if the execution finishes after midnight. Create the directory and daily file if missing, and append to existing UTF-8 content; never overwrite earlier entries. Override the directory only when the user explicitly requests it.
 
-Start each entry with a level-five heading `##### Execute Id: <UUID>`. Use separate Markdown paragraphs for metadata and display SQL directly in a fenced `sql` code block, with blank lines around each block. Use this entry format:
+Write each log entry exactly as shown below, ending with `---`. Do not add status, outcomes, errors, exit codes, or any other content.
 
 ````markdown
 ##### Execute Id: 7bc0941a-b73d-4201-938b-8b852aec7e8b

@@ -17,8 +17,8 @@ The authoritative execution rules and exact log template are in [the skill](../s
 - Allow SELECT queries by default; do not execute SELECT queries containing `FOR UPDATE`.
 - Require the exact user reply `1` for non-SELECT operations. Any other reply rejects the pending execution. Bind confirmation to the displayed SQL and target.
 - Save every executed statement in a daily UTF-8 Markdown log under `D:\my-notes\999.Mysqlsh Log`, named `yyyy-MM-dd.md`.
-- Persist a start record before SQL execution and complete it with the outcome. Append records without losing earlier entries.
-- Assign each execution attempt a random UUID and correlate its SQL file, log entry, and outcome by that ID.
+- Write the log entry before SQL execution using only the skill's template, without status or error details. Append entries without losing earlier entries.
+- Assign each execution attempt a random UUID and correlate its SQL file and log entry by that ID.
 - Start log entries with a level-five `Execute Id` heading. Separate metadata with Markdown paragraphs. Display complete SQL in fenced code blocks, preserving multiline SQL.
 
 ## Current State
@@ -31,7 +31,7 @@ No database connection or query is required to edit these instructions. Installa
 
 A helper should preserve SQL using UTF-8 input files, invoke MySQL Shell through PowerShell argument arrays, capture stdout/stderr and the native exit code, and normalize results into valid JSON in memory without writing query output to files. Use the installed MySQL Shell help to verify supported output formats.
 
-The helper should serialize updates to each daily log and correlate start and completion records so concurrent requests cannot overwrite each other. Use the execution start date in UTC+8 to select the log file, including operations that cross midnight.
+The helper should serialize appends to each daily log so concurrent requests cannot overwrite each other. Use the execution start date in UTC+8 to select the log file, including operations that cross midnight.
 
 Keep explicit transactions in one invocation. DDL may implicitly commit. Do not automatically retry mutations after a timeout, connection loss, or result-formatting failure: SQL may already have executed. Preserve partial results and uncertain outcomes instead of reporting a blanket success or rollback.
 
