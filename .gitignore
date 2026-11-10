@@ -1,0 +1,43 @@
+# IDE and operating system files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local connection settings and secrets
+.env
+.env.*
+!.env.example
+/config.local.*
+/config/*.local.*
+/local/
+/secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+.mylogin.cnf
+
+# MySQL Shell runtime state
+.mysqlsh/
+mysqlsh.log*
+history.sql
+history.js
+history.py
+
+# SQL execution records and database exports
+/logs/
+/runs/
+/exports/
+/dumps/
+/backups/
+*.log
+
+# Temporary files
+/tmp/
+/temp/
+*.tmp
+*.bak
+*~
